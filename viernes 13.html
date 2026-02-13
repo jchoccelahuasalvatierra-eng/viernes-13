@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Tú, mi Viernes 13 🌌</title>
+
+<style>
+body{
+    margin:0;
+    overflow:hidden;
+    background:black;
+    font-family:'Georgia', serif;
+    color:white;
+    text-align:center;
+}
+
+/* PANTALLA INICIAL */
+#inicio{
+    position:fixed;
+    width:100%;
+    height:100%;
+    background:black;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+    z-index:10;
+    cursor:pointer;
+}
+
+#inicio h1{
+    font-size:40px;
+    color:#ff4d6d;
+    text-shadow:0 0 20px crimson;
+    animation: brillo 2s infinite alternate;
+}
+
+@keyframes brillo{
+    from{opacity:0.7;}
+    to{opacity:1;}
+}
+
+/* OCULTO HASTA ACTIVAR */
+#universo{
+    display:none;
+}
+
+/* CANVAS */
+canvas{
+    position:fixed;
+    top:0;
+    left:0;
+}
+
+/* LUNA */
+.luna{
+    position:absolute;
+    top:-150px;
+    left:50%;
+    transform:translateX(-50%);
+    width:140px;
+    height:140px;
+    background:radial-gradient(circle, #fff 40%, #ddd 70%, #aaa 100%);
+    border-radius:50%;
+    box-shadow:0 0 60px white;
+    animation: caerLuna 4s ease-out forwards;
+}
+
+@keyframes caerLuna{
+    from{ top:-150px; }
+    to{ top:80px; }
+}
+
+/* TEXTO */
+.titulo{
+    position:relative;
+    margin-top:230px;
+    font-size:48px;
+    color:#ff4d6d;
+    text-shadow:0 0 20px crimson,0 0 60px #ff99aa;
+    z-index:2;
+}
+
+.mensaje{
+    position:relative;
+    width:70%;
+    margin:30px auto;
+    font-size:20px;
+    line-height:1.7;
+    z-index:2;
+}
+
+img{
+    position:relative;
+    width:300px;
+    margin-top:20px;
+    border:3px solid crimson;
+    box-shadow:0 0 25px crimson;
+    z-index:2;
+}
+</style>
+</head>
+
+<body>
+
+<!-- PANTALLA INICIAL -->
+<div id="inicio" onclick="iniciar()">
+    <h1>Haz clic para mirar el cielo </h1>
+    <p>(Confía en mí)</p>
+</div>
+
+<!-- UNIVERSO -->
+<div id="universo">
+    <canvas id="c"></canvas>
+    <div class="luna"></div>
+
+    <div class="titulo">Tú mi Viernes 13 🔪</div>
+
+    <img src="imagen.jpg">
+
+    <div class="mensaje">
+    Entre millones de estrellas en el cielo…  
+    apareciste tú.  
+
+    Y aunque el viernes 13 esté lleno de supersticiones,  
+    mi única certeza es que encontrarte  
+    fue la suerte más bonita de mi vida.  
+
+    Si una estrella fugaz cruza esta noche…  
+    es mi deseo silencioso  
+    de que siempre sigas aquí.  
+
+    Porque entre galaxias infinitas…  
+    yo te elijo a ti.  
+    Siempre.
+    </div>
+
+    <audio id="musica" loop>
+      <source src="musica.mp3" type="audio/mpeg">
+    </audio>
+</div>
+
+<script>
+function iniciar(){
+    document.getElementById("inicio").style.display="none";
+    document.getElementById("universo").style.display="block";
+    document.getElementById("musica").play();
+    iniciarEstrellas();
+}
+
+/* ESTRELLAS */
+function iniciarEstrellas(){
+const canvas = document.getElementById("c");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let stars = [];
+let shootingStars = [];
+
+for(let i=0;i<300;i++){
+    stars.push({
+        x:Math.random()*canvas.width,
+        y:Math.random()*canvas.height,
+        radius:Math.random()*2,
+        alpha:Math.random(),
+        speed:Math.random()*0.02
+    });
+}
+
+function animate(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    stars.forEach(s=>{
+        s.alpha += s.speed;
+        if(s.alpha<=0 || s.alpha>=1) s.speed=-s.speed;
+
+        ctx.beginPath();
+        ctx.arc(s.x,s.y,s.radius,0,Math.PI*2);
+        ctx.fillStyle="rgba(255,255,255,"+s.alpha+")";
+        ctx.fill();
+    });
+
+    shootingStars.forEach((s,index)=>{
+        s.x+=s.speedX;
+        s.y+=s.speedY;
+
+        ctx.beginPath();
+        ctx.moveTo(s.x,s.y);
+        ctx.lineTo(s.x-100,s.y-20);
+        ctx.strokeStyle="white";
+        ctx.lineWidth=2;
+        ctx.stroke();
+
+        if(s.x>canvas.width || s.y>canvas.height){
+            shootingStars.splice(index,1);
+        }
+    });
+
+    requestAnimationFrame(animate);
+}
+
+setInterval(()=>{
+    shootingStars.push({
+        x:Math.random()*canvas.width/2,
+        y:0,
+        speedX:8+Math.random()*4,
+        speedY:4+Math.random()*2
+    });
+},2000);
+
+animate();
+}
+</script>
+
+</body>
+</html>
